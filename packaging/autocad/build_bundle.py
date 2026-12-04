@@ -19,18 +19,18 @@ def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Pa
     app_version = match[1] if "." in match[1] else f"{match[1]}.0"
     package.set("AppVersion", app_version)
     package.set("ProductCode", f"{{{uuid.uuid5(uuid.UUID(package.attrib['UpgradeCode']), version)}}}")
-    libraries = {}
+    runtime_files = {}
     for publish_dir in publish_dirs:
-        for library in publish_dir.glob("*.dll"):
-            previous = libraries.setdefault(library.name, library)
-            if previous != library and not cmp(previous, library, shallow=False):
-                raise ValueError(f"The two builds contain different copies of {library.name}.")
+        for path in [*publish_dir.glob("*.dll"), *publish_dir.glob("AncadXlsx.AutoCAD.*.dll.config")]:
+            previous = runtime_files.setdefault(path.name, path)
+            if previous != path and not cmp(previous, path, shallow=False):
+                raise ValueError(f"The two builds contain different copies of {path.name}.")
 
-    required = {Path(entry.attrib["ModuleName"]).name for entry in package.findall("./Components/ComponentEntry")}
-    required.update(("AncadXlsx.Core.dll", "ClosedXML.dll"))
-    if missing := required - libraries.keys():
-        raise ValueError(f"Missing DLLs: {', '.join(sorted(missing))}")
-    if {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"} & {name.lower() for name in libraries}:
+    modules = {Path(entry.attrib["ModuleName"]).name for entry in package.findall("./Components/ComponentEntry")}
+    required = modules | {f"{name}.config" for name in modules} | {"AncadXlsx.Core.dll", "ClosedXML.dll"}
+    if missing := required - runtime_files.keys():
+        raise ValueError(f"Missing runtime files: {', '.join(sorted(missing))}")
+    if {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"} & {name.lower() for name in runtime_files}:
         raise ValueError("The publish directory contains Autodesk assemblies supplied by AutoCAD.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -45,8 +45,8 @@ def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Pa
             f"{bundle}/PackageContents.xml",
             ElementTree.tostring(package, encoding="utf-8", xml_declaration=True),
         )
-        for name, library in sorted(libraries.items()):
-            archive.write(library, f"{bundle}/Contents/{name}")
+        for name, path in sorted(runtime_files.items()):
+            archive.write(path, f"{bundle}/Contents/{name}")
 
     return archive_path
 

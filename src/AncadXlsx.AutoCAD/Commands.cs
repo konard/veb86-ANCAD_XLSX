@@ -1,9 +1,7 @@
 using System;
 using System.IO;
-using AncadXlsx.Core;
 using Autodesk.AutoCAD.ApplicationServices.Core;
 using Autodesk.AutoCAD.Runtime;
-using ClosedXML.Excel;
 
 [assembly: CommandClass(typeof(AncadXlsx.AutoCAD.Commands))]
 
@@ -20,20 +18,23 @@ public sealed class Commands
 
     internal static void CheckWorkbook()
     {
-        using var workbook = new XLWorkbook();
-        var sheet = workbook.AddWorksheet("Check");
-        sheet.Cell("A1").Value = "Value";
-        sheet.Cell("A2").FormulaA1 = "SUM(20,22)";
-
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        stream.Position = 0;
-
-        using var data = new XlsxDataReader().ReadToDataSet(stream, new XlsxReadOptions { RecalculateFormulas = true });
-        if (data.Tables["Check"]?.Rows[0]["Value"] is not double value || value != 42 ||
-            XlsxDataReader.GetWarnings(data).Count != 0)
+        // AutoCAD controls the default domain's binding policy. Use the bundle's own
+        // configuration for the workbook code and its framework package dependencies.
+        var module = typeof(WorkbookCheck).Assembly.Location;
+        var setup = new AppDomainSetup
         {
-            throw new InvalidOperationException("ANCAD_XLSX: the workbook check failed.");
+            ApplicationBase = Path.GetDirectoryName(module),
+            ConfigurationFile = module + ".config",
+        };
+        var domain = AppDomain.CreateDomain("ANCAD_XLSX", null, setup);
+        try
+        {
+            var check = (WorkbookCheck)domain.CreateInstanceFromAndUnwrap(module, typeof(WorkbookCheck).FullName);
+            check.Run();
+        }
+        finally
+        {
+            AppDomain.Unload(domain);
         }
     }
 }

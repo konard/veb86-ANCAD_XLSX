@@ -52,6 +52,7 @@ foreach ($expected in $expectedComponents) {
 
     # Run the same workbook check exposed by ANCADXLSXCHECK, using only the archive's DLLs.
     $module = Join-Path $bundle $component.ModuleName
+    $null = Get-Item -LiteralPath "$module.config"
     $assembly = [System.Reflection.Assembly]::LoadFrom($module)
     if ($assembly.GetName().ProcessorArchitecture -ne 'Amd64') {
         throw "$module must target x64."
@@ -59,14 +60,10 @@ foreach ($expected in $expectedComponents) {
     $commands = $assembly.GetType('AncadXlsx.AutoCAD.Commands', $true)
     $flags = [System.Reflection.BindingFlags]'Static, NonPublic'
     $check = $commands.GetMethod('CheckWorkbook', $flags)
-    $resolver = $assembly.GetType('AncadXlsx.AutoCAD.BundleAssemblyResolver', $true)
-    $resolver.GetMethod('Register', $flags).Invoke($null, $null)
     try {
         $check.Invoke($null, $null)
     } catch {
         throw $_.Exception.ToString()
-    } finally {
-        $resolver.GetMethod('Unregister', $flags).Invoke($null, $null)
     }
     Write-Host "Workbook check passed on .NET Framework for $($module)."
 }

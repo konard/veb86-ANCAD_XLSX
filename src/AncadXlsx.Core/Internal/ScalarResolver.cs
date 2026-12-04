@@ -95,7 +95,8 @@ internal sealed class ScalarResolver
         {
             if (_context is not null)
             {
-                if (string.Equals(name, "key", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(name, "key", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(name, _context.TagName, StringComparison.OrdinalIgnoreCase))
                 {
                     value = _context.Key;
                     return true;

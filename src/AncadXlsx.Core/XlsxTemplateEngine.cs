@@ -62,7 +62,7 @@ public sealed class XlsxTemplateEngine : IXlsxTemplateEngine
             Directory.CreateDirectory(directory);
         }
 
-        using (var output = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        using (var output = new FileStream(outputPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
         {
             Save(workbook, output, result);
         }
@@ -342,7 +342,19 @@ public sealed class XlsxTemplateEngine : IXlsxTemplateEngine
             workbook.FullCalculationOnLoad = true;
         }
 
-        workbook.SaveAs(output, new SaveOptions { EvaluateFormulasBeforeSaving = result.EvaluateOnSave });
+        var options = new SaveOptions { EvaluateFormulasBeforeSaving = result.EvaluateOnSave };
+        if (output.CanRead && output.CanSeek && output.CanWrite)
+        {
+            workbook.SaveAs(output, options);
+            return;
+        }
+
+        // ClosedXML (Open XML SDK) needs a readable and seekable stream; buffer for write-only streams.
+        using var buffer = new MemoryStream();
+        workbook.SaveAs(buffer, options);
+        buffer.Position = 0;
+        buffer.CopyTo(output);
+        output.Flush();
     }
 
     /// <summary>Appends <paramref name="suffix"/> to the file name (before the extension) unless it already ends with it.</summary>

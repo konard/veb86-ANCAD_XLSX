@@ -112,7 +112,10 @@ internal sealed class SheetSetProcessor
                 continue;
             }
 
-            var b = CellText(sheet.Cell(r, 2));
+            var cellB = sheet.Cell(r, 2);
+            var b = string.Equals(a, "alias", StringComparison.OrdinalIgnoreCase) && !cellB.HasFormula && cellB.Value.IsText
+                ? cellB.Value.GetText() // keep spaces of the alias, e.g. "Проект "
+                : CellText(cellB);
             if (!TrySetOption(config, a, b))
             {
                 var attributes = TagParser.ParseAttributes(a);
@@ -226,9 +229,10 @@ internal sealed class SheetSetProcessor
                 Trace.Verbose($"{config.Sheet.Name}: '{template.Name}' -> '{name}'");
             }
 
-            foreach (var clone in clones)
+            for (var i = 0; i < clones.Count; i++)
             {
-                RewriteClone(clone, context, map);
+                var clone = clones[i];
+                RewriteClone(config.Templates[i], clone, context, map);
                 result.Add(new ClonedSheet(clone, context, map));
             }
 
@@ -308,9 +312,24 @@ internal sealed class SheetSetProcessor
         return objects;
     }
 
-    private static void RewriteClone(IXLWorksheet clone, SheetContext context, Dictionary<string, string> map)
+    private static void RewriteClone(IXLWorksheet template, IXLWorksheet clone, SheetContext context, Dictionary<string, string> map)
     {
-        RewriteFormulas(clone, map, literal => ReplaceIgnoreCase(literal, context.Tag, context.Key));
+        // Formulas are taken from the template as written: Worksheet.CopyTo round-trips them through R1C1,
+        // which collapses one-cell areas (SUM(C5:C5) -> SUM(C5)) that zquery blocks must be able to grow.
+        foreach (var source in template.CellsUsed(XLCellsUsedOptions.Contents))
+        {
+            if (!source.HasFormula || source.HasArrayFormula)
+            {
+                continue;
+            }
+
+            var rewritten = FormulaRewriter.Rewrite(
+                source.FormulaA1,
+                name => map.TryGetValue(name, out var mapped) ? mapped : null,
+                literal => ReplaceIgnoreCase(literal, context.Tag, context.Key));
+            clone.Cell(source.Address.RowNumber, source.Address.ColumnNumber).FormulaA1 = rewritten;
+        }
+
         foreach (var cell in clone.CellsUsed(XLCellsUsedOptions.Contents))
         {
             if (!cell.HasFormula && cell.Value.IsText)

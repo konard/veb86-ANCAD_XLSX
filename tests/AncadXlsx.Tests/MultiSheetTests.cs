@@ -144,6 +144,33 @@ public class MultiSheetTests
     }
 
     [Fact]
+    public void ClonesOfOtherSetsReferToSingleModeCopy()
+    {
+        using var dir = new TempDir();
+        var template = SaveTemplate(dir.File("mixed.xlsx"), wb =>
+        {
+            // <panel>SET comes before <all>SET, the panel clones still must point to the single copy.
+            var panelSet = wb.AddWorksheet("<panel>SET");
+            panelSet.Cell("A1").Value = "<zset source=\"Panels\" key=\"NMO_Name\">";
+            panelSet.Cell("A2").Value = "<panel>Доля";
+            var share = wb.AddWorksheet("<panel>Доля");
+            share.Cell("A1").Value = "{{PowerTotal}}";
+            share.Cell("B1").FormulaA1 = "A1/'<all>Итоги'!A1";
+            var allSet = wb.AddWorksheet("<all>SET");
+            allSet.Cell("A1").Value = "<all>Итоги";
+            wb.AddWorksheet("<all>Итоги").Cell("A1").Value = 20;
+        });
+
+        var report = Render(dir, template, DataSet(PanelsTable()));
+
+        Assert.Empty(report.Warnings);
+        using var wb = Open(report.OutputFilePath);
+        Assert.Equal("A1/'Итоги'!A1", wb.Worksheet("ЩО-1Доля").Cell("B1").FormulaA1);
+        Assert.Equal(12.5 / 20, wb.Worksheet("ЩО-1Доля").Cell("B1").CachedValue.GetNumber(), 6);
+        Assert.Equal(7.25 / 20, wb.Worksheet("ЩО-2Доля").Cell("B1").CachedValue.GetNumber(), 6);
+    }
+
+    [Fact]
     public void SingleModeUsesAlias()
     {
         using var dir = new TempDir();

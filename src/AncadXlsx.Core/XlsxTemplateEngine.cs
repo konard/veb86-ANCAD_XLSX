@@ -185,32 +185,72 @@ public sealed class XlsxTemplateEngine : IXlsxTemplateEngine
             .Where(ws => !templates.Contains(ws) && !serviceSheets.Contains(ws))
             .ToList();
 
-        // 2. Clone templates and fill the clones.
-        foreach (var config in configs)
+        // 2. Clone templates of every <tag>SET sheet.
+        var clones = configs.SelectMany(config => setProcessor.Clone(workbook, config)).ToList();
+
+        // 3. A template cloned once (single mode, e.g. <all>SET) has exactly one copy, so references to it
+        //    from every other sheet of the book are redirected to that copy.
+        var singleMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var clone in clones.Where(c => c.Context.Row is null))
         {
-            foreach (var clone in setProcessor.Clone(workbook, config, regularSheets))
+            foreach (var pair in clone.SheetMap)
             {
-                FillSheet(clone.Sheet, state, clone.Context);
+                singleMap[pair.Key] = pair.Value;
             }
         }
 
-        // 3. Fill ordinary sheets.
+        if (singleMap.Count > 0)
+        {
+            foreach (var sheet in regularSheets.Concat(clones.Select(c => c.Sheet)))
+            {
+                SheetSetProcessor.RewriteFormulas(sheet, singleMap, literalMap: null);
+            }
+        }
+
+        // 4. Fill clones (with their context) and ordinary sheets.
+        foreach (var clone in clones)
+        {
+            FillSheet(clone.Sheet, state, clone.Context);
+        }
+
         foreach (var sheet in regularSheets)
         {
             FillSheet(sheet, state, null);
         }
 
-        // 4. <workbook>SET: hide / delete.
+        // 5. <workbook>SET: hide / delete.
         ApplyVisibility(workbook, settings, state.Warnings);
 
-        // 5. Recalculate formulas in memory.
-        var result = new RenderResult(state, string.IsNullOrEmpty(settings.Suffix) ? null : settings.Suffix, recalculate);
+        // 6. Recalculate formulas in memory.
+        var result = new RenderResult(state, ResolveSuffix(settings.Suffix, state), recalculate);
         if (recalculate)
         {
-            result.EvaluateOnSave = Recalculate(workbook, state.Warnings);
+            // Template and service sheets are not filled, their formula errors are not reported.
+            var unprocessed = new HashSet<IXLWorksheet>(templates.Concat(serviceSheets));
+            result.EvaluateOnSave = Recalculate(workbook, state.Warnings, unprocessed);
         }
 
         return result;
+    }
+
+    /// <summary>Resolves <c>{{...}}</c> placeholders of the suffix and replaces characters that are invalid in file names.</summary>
+    private static string? ResolveSuffix(string? suffix, RenderState state)
+    {
+        if (string.IsNullOrEmpty(suffix))
+        {
+            return null;
+        }
+
+        var text = new ScalarResolver(state, null).ReplaceInText(suffix!, SheetSetProcessor.WorkbookSetName + " suffix");
+        var invalid = Path.GetInvalidFileNameChars();
+        var chars = text.Select(ch => Array.IndexOf(invalid, ch) >= 0 ? '_' : ch).ToArray();
+        var result = new string(chars);
+        if (!string.Equals(result, text, StringComparison.Ordinal))
+        {
+            state.Warnings.Add($"<workbook>SET: suffix '{text}' содержит недопустимые символы, использовано '{result}' (invalid file name characters).");
+        }
+
+        return result.Length == 0 ? null : result;
     }
 
     private static void FillSheet(IXLWorksheet sheet, RenderState state, SheetContext? context)
@@ -291,7 +331,7 @@ public sealed class XlsxTemplateEngine : IXlsxTemplateEngine
     }
 
     /// <summary>Recalculates all formulas and reports cells with errors. Returns whether values can be cached on save.</summary>
-    private static bool Recalculate(XLWorkbook workbook, WarningCollector warnings)
+    private static bool Recalculate(XLWorkbook workbook, WarningCollector warnings, HashSet<IXLWorksheet> skipWarnings)
     {
         try
         {
@@ -304,7 +344,7 @@ public sealed class XlsxTemplateEngine : IXlsxTemplateEngine
             return false;
         }
 
-        foreach (var sheet in workbook.Worksheets)
+        foreach (var sheet in workbook.Worksheets.Where(ws => !skipWarnings.Contains(ws)))
         {
             foreach (var cell in sheet.CellsUsed(XLCellsUsedOptions.Contents))
             {

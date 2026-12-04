@@ -197,7 +197,7 @@ internal sealed class SheetSetProcessor
     }
 
     /// <summary>Clones the templates of <paramref name="config"/>. Formulas are rewritten, tags are not processed yet.</summary>
-    public List<ClonedSheet> Clone(IXLWorkbook workbook, SheetSetConfig config, IReadOnlyCollection<IXLWorksheet> regularSheets)
+    public List<ClonedSheet> Clone(IXLWorkbook workbook, SheetSetConfig config)
     {
         var result = new List<ClonedSheet>();
         if (config.Templates.Count == 0)
@@ -234,15 +234,6 @@ internal sealed class SheetSetProcessor
                 var clone = clones[i];
                 RewriteClone(config.Templates[i], clone, context, map);
                 result.Add(new ClonedSheet(clone, context, map));
-            }
-
-            // Single clone mode: formulas of ordinary sheets that point to a template now point to its only copy.
-            if (row is null)
-            {
-                foreach (var sheet in regularSheets)
-                {
-                    RewriteFormulas(sheet, map, literalMap: null);
-                }
             }
         }
 

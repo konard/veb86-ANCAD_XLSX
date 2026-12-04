@@ -112,6 +112,26 @@ public class WorkbookSettingsTests
     }
 
     [Fact]
+    public void SuffixSupportsPlaceholdersAndSanitizesFileName()
+    {
+        using var dir = new TempDir();
+        var template = SaveTemplate(dir.File("w.xlsx"), wb =>
+        {
+            wb.AddWorksheet("S");
+            var set = wb.AddWorksheet("<workbook>SET");
+            set.Cell("A1").Value = "suffix";
+            set.Cell("B1").Value = "_{{Code}}";
+        });
+
+        var report = Render(dir, template, DataSet(), new Dictionary<string, object?> { ["Code"] = "ЭМ/2" }, outputName: "report.xlsx");
+
+        Assert.Equal("_ЭМ_2", report.FileNameSuffix);
+        Assert.Equal(dir.File("report_ЭМ_2.xlsx"), report.OutputFilePath);
+        Assert.Contains(report.Warnings, w => w.Contains("suffix"));
+        Assert.True(File.Exists(report.OutputFilePath));
+    }
+
+    [Fact]
     public void RecalculateFalseLeavesCalculationToExcel()
     {
         using var dir = new TempDir();

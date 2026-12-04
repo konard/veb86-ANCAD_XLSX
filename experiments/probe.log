@@ -1,0 +1,18 @@
+After InsertRowsBelow(3):
+  r10: D='B10*C10' fill=FFFFFF00 border=Thick h=30 merged=True
+  r11: D='' fill=FFFFFF00 border=Thick h=30 merged=False
+  r12: D='' fill=FFFFFF00 border=Thick h=30 merged=False
+  r13: D='' fill=FFFFFF00 border=Thick h=30 merged=False
+  r14: D='' fill=Color Index: 64 border=None h=15 merged=False
+  r15: D='SUM(D10:D10)' fill=Color Index: 64 border=None h=15 merged=False
+  r16: D='SUM(D10:D14)' fill=Color Index: 64 border=None h=15 merged=False
+  r17: D='SUM(D9:D10)' fill=Color Index: 64 border=None h=15 merged=False
+  r18: D='D10' fill=Color Index: 64 border=None h=15 merged=False
+  Other A1='SUM(Spec!D10:D10)' A2='Spec!D15'
+CopyTo row11: A='Name' D='B11*C11' merged=True h=30
+Range CopyTo row12: A='Name' D='B12*C12' merged=True
+Copied sheet formula: ''<panel>Расчет'!D5*2' pos=5
+Copy formula value=84 err1=#DIV/0! type=Error err2=#NAME? date fmt='' numfmtId=14
+NeedsRecalc=False
+Loaded: needsRecalc=True cached= value=42 type=Number
+bad: #NAME?

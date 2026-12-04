@@ -11,6 +11,9 @@ if ($archives.Count -ne 1) {
 
 $archive = $archives[0]
 $manifestVersion = (($archive.BaseName -replace '^ANCAD_XLSX-manual-install-v', '') -split '[-+]', 2)[0]
+if ($manifestVersion -notlike '*.*') {
+    $manifestVersion += '.0'
+}
 $appData = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $plugins = Join-Path $appData 'Autodesk\ApplicationPlugins'
 Expand-Archive -LiteralPath $archive.FullName -DestinationPath $plugins

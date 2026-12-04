@@ -10,13 +10,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Path:
-    match = re.fullmatch(r"([0-9]+(?:\.[0-9]+){2,3})(?:-[A-Za-z0-9.-]+)?(?:\+[A-Za-z0-9.-]+)?", version)
+    match = re.fullmatch(r"([0-9]+(?:\.[0-9]+){0,3})(?:-[A-Za-z0-9.-]+)?(?:\+[A-Za-z0-9.-]+)?", version)
     if not match:
         raise ValueError(f"Invalid release version: {version}")
 
     source = Path(__file__).resolve().parent
     package = ElementTree.parse(source / "PackageContents.xml").getroot()
-    package.set("AppVersion", match[1])
+    app_version = match[1] if "." in match[1] else f"{match[1]}.0"
+    package.set("AppVersion", app_version)
     package.set("ProductCode", f"{{{uuid.uuid5(uuid.UUID(package.attrib['UpgradeCode']), version)}}}")
     libraries = {}
     for publish_dir in publish_dirs:

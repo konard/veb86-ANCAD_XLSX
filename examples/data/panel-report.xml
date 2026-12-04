@@ -1,0 +1,163 @@
+<?xml version="1.0" standalone="yes"?>
+<PanelReport>
+  <xs:schema id="PanelReport" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xs:element name="PanelReport" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="Settings">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="Object" type="xs:string" minOccurs="0" />
+                <xs:element name="Author" type="xs:string" minOccurs="0" />
+                <xs:element name="Organization" type="xs:string" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="Panels">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="NMO_Name" type="xs:string" minOccurs="0" />
+                <xs:element name="Room" type="xs:string" minOccurs="0" />
+                <xs:element name="Voltage" type="xs:int" minOccurs="0" />
+                <xs:element name="DemandFactor" type="xs:double" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="Devices">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="Panel" type="xs:string" minOccurs="0" />
+                <xs:element name="Name" type="xs:string" minOccurs="0" />
+                <xs:element name="Qty" type="xs:int" minOccurs="0" />
+                <xs:element name="Power" type="xs:double" minOccurs="0" />
+                <xs:element name="CosPhi" type="xs:double" minOccurs="0" />
+                <xs:element name="Note" type="xs:string" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="Cables">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="Mark" type="xs:string" minOccurs="0" />
+                <xs:element name="From" type="xs:string" minOccurs="0" />
+                <xs:element name="To" type="xs:string" minOccurs="0" />
+                <xs:element name="Type" type="xs:string" minOccurs="0" />
+                <xs:element name="Length" type="xs:double" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <Settings>
+    <Object>Административное здание, 2 этаж</Object>
+    <Author>Иванов И.И.</Author>
+    <Organization>ООО «Проект»</Organization>
+  </Settings>
+  <Panels>
+    <NMO_Name>ЩО-1</NMO_Name>
+    <Room>Электрощитовая 201</Room>
+    <Voltage>380</Voltage>
+    <DemandFactor>0.9</DemandFactor>
+  </Panels>
+  <Panels>
+    <NMO_Name>ЩО-2</NMO_Name>
+    <Room>Коридор 210</Room>
+    <Voltage>380</Voltage>
+    <DemandFactor>0.8</DemandFactor>
+  </Panels>
+  <Panels>
+    <NMO_Name>ЩР-1</NMO_Name>
+    <Room>Серверная 205</Room>
+    <Voltage>380</Voltage>
+    <DemandFactor>0.7</DemandFactor>
+  </Panels>
+  <Devices>
+    <Panel>ЩО-1</Panel>
+    <Name>Светильник LED 36 Вт</Name>
+    <Qty>24</Qty>
+    <Power>0.036</Power>
+    <CosPhi>0.95</CosPhi>
+  </Devices>
+  <Devices>
+    <Panel>ЩО-1</Panel>
+    <Name>Светильник аварийный 8 Вт</Name>
+    <Qty>6</Qty>
+    <Power>0.008</Power>
+    <CosPhi>0.9</CosPhi>
+    <Note>Аварийное освещение</Note>
+  </Devices>
+  <Devices>
+    <Panel>ЩО-1</Panel>
+    <Name>Прожектор LED 50 Вт</Name>
+    <Qty>4</Qty>
+    <Power>0.05</Power>
+    <CosPhi>0.95</CosPhi>
+  </Devices>
+  <Devices>
+    <Panel>ЩО-2</Panel>
+    <Name>Светильник LED 18 Вт</Name>
+    <Qty>16</Qty>
+    <Power>0.018</Power>
+    <CosPhi>0.95</CosPhi>
+  </Devices>
+  <Devices>
+    <Panel>ЩО-2</Panel>
+    <Name>Указатель «Выход»</Name>
+    <Qty>5</Qty>
+    <Power>0.003</Power>
+    <CosPhi>0.9</CosPhi>
+    <Note>Аварийное освещение</Note>
+  </Devices>
+  <Devices>
+    <Panel>ЩР-1</Panel>
+    <Name>Кондиционер</Name>
+    <Qty>2</Qty>
+    <Power>3.5</Power>
+    <CosPhi>0.85</CosPhi>
+  </Devices>
+  <Devices>
+    <Panel>ЩР-1</Panel>
+    <Name>Розетка 16 А</Name>
+    <Qty>12</Qty>
+    <Power>0.3</Power>
+    <CosPhi>0.92</CosPhi>
+  </Devices>
+  <Devices>
+    <Panel>ЩР-1</Panel>
+    <Name>ИБП 6 кВА</Name>
+    <Qty>1</Qty>
+    <Power>5.4</Power>
+    <CosPhi>0.9</CosPhi>
+    <Note>Питание серверов</Note>
+  </Devices>
+  <Cables>
+    <Mark>ВРУ-ЩО-1</Mark>
+    <From>ВРУ</From>
+    <To>ЩО-1</To>
+    <Type>ВВГнг(А)-LS 5x10</Type>
+    <Length>35</Length>
+  </Cables>
+  <Cables>
+    <Mark>ВРУ-ЩО-2</Mark>
+    <From>ВРУ</From>
+    <To>ЩО-2</To>
+    <Type>ВВГнг(А)-LS 5x6</Type>
+    <Length>48.5</Length>
+  </Cables>
+  <Cables>
+    <Mark>ВРУ-ЩР-1</Mark>
+    <From>ВРУ</From>
+    <To>ЩР-1</To>
+    <Type>ВВГнг(А)-LS 5x16</Type>
+    <Length>27</Length>
+  </Cables>
+  <Cables>
+    <Mark>ЩО-1-Гр1</Mark>
+    <From>ЩО-1</From>
+    <To>Гр. 1</To>
+    <Type>ВВГнг(А)-LS 3x1.5</Type>
+    <Length>62</Length>
+  </Cables>
+</PanelReport>

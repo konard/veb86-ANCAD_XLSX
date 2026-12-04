@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>AncadXlsx.Core</RootNamespace>
+    <AssemblyName>AncadXlsx.Core</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>AncadXlsx.Core</PackageId>
+    <Description>Excel (.xlsx) template rendering engine (zquery tags, {{scalars}}, *SET sheet cloning, in-memory formula recalculation) and DataSet/DataTable &lt;-&gt; .xlsx exchange for CAD plugins. No Microsoft Excel, no AutoCAD dependencies. Built on ClosedXML.</Description>
+    <PackageTags>xlsx;excel;template;report;closedxml;dataset;autocad;cad</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="$(ClosedXmlVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AncadXlsx.Tests" />
+  </ItemGroup>
+
+</Project>

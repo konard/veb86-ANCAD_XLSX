@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../AncadXlsx.Core/AncadXlsx.Core.csproj" />
+    <!-- Compile against the oldest supported AutoCAD API. AutoCAD supplies it at runtime. -->
+    <PackageReference Include="AutoCAD.NET.Core" Version="23.1.0" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

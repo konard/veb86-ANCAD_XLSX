@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="ANCAD_XLSX"
+                    Description="ANCAD XLSX for AutoCAD"
+                    UpgradeCode="{36d130fe-7571-4d18-bfd1-51ff033fb14e}">
+  <CompanyDetails Name="ANCAD" />
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.1" SeriesMax="R24.3" />
+    <ComponentEntry AppName="ANCAD_XLSX" AppType=".Net"
+                    ModuleName="./Contents/AncadXlsx.AutoCAD.dll" LoadOnAutoCADStartup="True" />
+  </Components>
+</ApplicationPackage>

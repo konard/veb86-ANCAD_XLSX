@@ -1,0 +1,132 @@
+{
+  "variables": {
+    "ProjectName": "Электроосвещение и силовое электрооборудование",
+    "ProjectCode": "ЭМ-2025-01",
+    "ReportDate": "2025-01-31"
+  },
+  "tables": {
+    "Settings": [
+      {
+        "Object": "Административное здание, 2 этаж",
+        "Author": "Иванов И.И.",
+        "Organization": "ООО «Проект»"
+      }
+    ],
+    "Panels": [
+      {
+        "NMO_Name": "ЩО-1",
+        "Room": "Электрощитовая 201",
+        "Voltage": 380,
+        "DemandFactor": 0.9
+      },
+      {
+        "NMO_Name": "ЩО-2",
+        "Room": "Коридор 210",
+        "Voltage": 380,
+        "DemandFactor": 0.8
+      },
+      {
+        "NMO_Name": "ЩР-1",
+        "Room": "Серверная 205",
+        "Voltage": 380,
+        "DemandFactor": 0.7
+      }
+    ],
+    "Devices": [
+      {
+        "Panel": "ЩО-1",
+        "Name": "Светильник LED 36 Вт",
+        "Qty": 24,
+        "Power": 0.036,
+        "CosPhi": 0.95,
+        "Note": null
+      },
+      {
+        "Panel": "ЩО-1",
+        "Name": "Светильник аварийный 8 Вт",
+        "Qty": 6,
+        "Power": 0.008,
+        "CosPhi": 0.9,
+        "Note": "Аварийное освещение"
+      },
+      {
+        "Panel": "ЩО-1",
+        "Name": "Прожектор LED 50 Вт",
+        "Qty": 4,
+        "Power": 0.05,
+        "CosPhi": 0.95,
+        "Note": null
+      },
+      {
+        "Panel": "ЩО-2",
+        "Name": "Светильник LED 18 Вт",
+        "Qty": 16,
+        "Power": 0.018,
+        "CosPhi": 0.95,
+        "Note": null
+      },
+      {
+        "Panel": "ЩО-2",
+        "Name": "Указатель «Выход»",
+        "Qty": 5,
+        "Power": 0.003,
+        "CosPhi": 0.9,
+        "Note": "Аварийное освещение"
+      },
+      {
+        "Panel": "ЩР-1",
+        "Name": "Кондиционер",
+        "Qty": 2,
+        "Power": 3.5,
+        "CosPhi": 0.85,
+        "Note": null
+      },
+      {
+        "Panel": "ЩР-1",
+        "Name": "Розетка 16 А",
+        "Qty": 12,
+        "Power": 0.3,
+        "CosPhi": 0.92,
+        "Note": null
+      },
+      {
+        "Panel": "ЩР-1",
+        "Name": "ИБП 6 кВА",
+        "Qty": 1,
+        "Power": 5.4,
+        "CosPhi": 0.9,
+        "Note": "Питание серверов"
+      }
+    ],
+    "Cables": [
+      {
+        "Mark": "ВРУ-ЩО-1",
+        "From": "ВРУ",
+        "To": "ЩО-1",
+        "Type": "ВВГнг(А)-LS 5x10",
+        "Length": 35
+      },
+      {
+        "Mark": "ВРУ-ЩО-2",
+        "From": "ВРУ",
+        "To": "ЩО-2",
+        "Type": "ВВГнг(А)-LS 5x6",
+        "Length": 48.5
+      },
+      {
+        "Mark": "ВРУ-ЩР-1",
+        "From": "ВРУ",
+        "To": "ЩР-1",
+        "Type": "ВВГнг(А)-LS 5x16",
+        "Length": 27
+      },
+      {
+        "Mark": "ЩО-1-Гр1",
+        "From": "ЩО-1",
+        "To": "Гр. 1",
+        "Type": "ВВГнг(А)-LS 3x1.5",
+        "Length": 62
+      }
+    ]
+  }
+}

@@ -9,3 +9,4 @@ TestResults/
 ci-logs/
 experiments/out/
 ~$*.xlsx
+examples/output/

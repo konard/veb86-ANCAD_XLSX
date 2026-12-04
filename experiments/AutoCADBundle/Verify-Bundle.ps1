@@ -56,6 +56,10 @@ foreach ($expected in $expectedComponents) {
     $commands = $assembly.GetType('AncadXlsx.AutoCAD.Commands', $true)
     $flags = [System.Reflection.BindingFlags]'Static, NonPublic'
     $check = $commands.GetMethod('CheckWorkbook', $flags)
-    $check.Invoke($null, $null)
+    try {
+        $check.Invoke($null, $null)
+    } catch {
+        throw $_.Exception.ToString()
+    }
     Write-Host "Workbook check passed on .NET Framework for $($module)."
 }

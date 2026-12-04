@@ -233,4 +233,37 @@ public class MultiSheetTests
         Assert.Equal("ЩР/1:A", wb.Worksheet("ЩР_1_A").Cell("A1").GetString());
         Assert.True(wb.Worksheets.Contains("ЩР_1_A (2)"));
     }
+
+    [Fact]
+    public void ContextColumnsResolveByTagSourceAndCurrentPrefixes()
+    {
+        using var dir = new TempDir();
+        var template = SaveTemplate(dir.File("context.xlsx"), wb =>
+        {
+            var set = wb.AddWorksheet("<panel>SET");
+            set.Cell("A1").Value = "<zset source=\"Panels\" key=\"NMO_Name\" filter=\"NMO_Name = 'ЩО-1'\">";
+            set.Cell("A2").Value = "<panel>";
+            var ws = wb.AddWorksheet("<panel>");
+            ws.Cell("A1").Value = "{{panel.Room}}|{{Panels.Room}}|{{Current.Room}}|{{Room}}|{{panel}}";
+            ws.Cell("A2").Value = "{{CurrentPanel.PowerTotal}}";
+            ws.Cell("A4").Value = "<zquery source=\"Spec\" filter=\"Panel = '{key}'\">";
+            ws.Cell("B4").Value = "Qty";
+            ws.Cell("C4").Value = "=B{row}/SUM(B{firstRow}:B{lastRow})";
+            ws.Cell("D4").Value = "{index}: {Name} ({Panel})";
+            ws.Cell("E4").Value = "</zquery>";
+        });
+
+        var report = Render(dir, template, DataSet(PanelsTable(), SpecTable()));
+
+        Assert.Empty(report.Warnings);
+        using var wb = Open(report.OutputFilePath);
+        var ws = wb.Worksheet("ЩО-1");
+        Assert.Equal("Электрощитовая|Электрощитовая|Электрощитовая|Электрощитовая|ЩО-1", ws.Cell("A1").GetString());
+        Assert.Equal(XLDataType.Number, ws.Cell("A2").DataType);
+        Assert.Equal("B4/SUM(B4:B6)", ws.Cell("C4").FormulaA1);
+        Assert.Equal("B6/SUM(B4:B6)", ws.Cell("C6").FormulaA1);
+        Assert.Equal(0.96, ws.Cell("C4").CachedValue.GetNumber(), 6);
+        Assert.Equal("1: Кабель ВВГнг 3x2.5 (ЩО-1)", ws.Cell("D4").GetString());
+        Assert.Equal("3: Бокс ЩРН-12 (ЩО-1)", ws.Cell("D6").GetString());
+    }
 }

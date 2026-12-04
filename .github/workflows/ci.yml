@@ -98,8 +98,11 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
-          dotnet publish src/AncadXlsx.AutoCAD -c Release -o "$RUNNER_TEMP/autocad-publish" "-p:Version=$VERSION"
-          python3 packaging/autocad/build_bundle.py --version "$VERSION" --publish-dir "$RUNNER_TEMP/autocad-publish" --output-dir artifacts
+          for year in 2020 2021; do
+            dotnet publish src/AncadXlsx.AutoCAD -c Release -o "$RUNNER_TEMP/autocad-$year" "-p:Version=$VERSION" "-p:AutoCADYear=$year"
+          done
+          python3 packaging/autocad/build_bundle.py --version "$VERSION" \
+            --publish-dir "$RUNNER_TEMP/autocad-2020" --publish-dir "$RUNNER_TEMP/autocad-2021" --output-dir artifacts
 
       - uses: actions/upload-artifact@v4
         with:

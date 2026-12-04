@@ -4,8 +4,14 @@
                     UpgradeCode="{36d130fe-7571-4d18-bfd1-51ff033fb14e}">
   <CompanyDetails Name="ANCAD" />
   <Components>
-    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.1" SeriesMax="R24.3" />
-    <ComponentEntry AppName="ANCAD_XLSX" AppType=".Net"
-                    ModuleName="./Contents/AncadXlsx.AutoCAD.dll" LoadOnAutoCADStartup="True" />
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" />
+    <ComponentEntry AppName="ANCAD_XLSX_2020" AppType=".Net"
+                    ModuleName="./Contents/AncadXlsx.AutoCAD.2020.dll" LoadOnAutoCADStartup="True">
+      <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.1" SeriesMax="R23.1" />
+    </ComponentEntry>
+    <ComponentEntry AppName="ANCAD_XLSX_2021" AppType=".Net"
+                    ModuleName="./Contents/AncadXlsx.AutoCAD.2021.dll" LoadOnAutoCADStartup="True">
+      <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+    </ComponentEntry>
   </Components>
 </ApplicationPackage>

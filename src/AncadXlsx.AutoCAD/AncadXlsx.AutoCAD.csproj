@@ -4,12 +4,16 @@
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <IsPackable>false</IsPackable>
+    <AutoCADYear Condition="'$(AutoCADYear)' == ''">2021</AutoCADYear>
+    <AutoCADApiVersion Condition="'$(AutoCADYear)' == '2020'">23.1.0</AutoCADApiVersion>
+    <AutoCADApiVersion Condition="'$(AutoCADYear)' == '2021'">24.0.0</AutoCADApiVersion>
+    <AssemblyName>AncadXlsx.AutoCAD.$(AutoCADYear)</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../AncadXlsx.Core/AncadXlsx.Core.csproj" />
-    <!-- Compile against the oldest supported AutoCAD API. AutoCAD supplies it at runtime. -->
-    <PackageReference Include="AutoCAD.NET.Core" Version="23.1.0" PrivateAssets="all" ExcludeAssets="runtime" />
+    <!-- AutoCAD supplies the API at runtime. -->
+    <PackageReference Include="AutoCAD.NET.Core" Version="$(AutoCADApiVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>

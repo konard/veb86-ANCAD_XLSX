@@ -1,6 +1,7 @@
 """Package the published AutoCAD plug-in as a manual-install ZIP."""
 
 import argparse
+from filecmp import cmp
 from pathlib import Path
 import re
 import uuid
@@ -8,7 +9,7 @@ from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
-def build_bundle(version: str, publish_dir: Path, output_dir: Path) -> Path:
+def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Path:
     match = re.fullmatch(r"([0-9]+(?:\.[0-9]+){2,3})(?:-[A-Za-z0-9.-]+)?(?:\+[A-Za-z0-9.-]+)?", version)
     if not match:
         raise ValueError(f"Invalid release version: {version}")
@@ -17,13 +18,18 @@ def build_bundle(version: str, publish_dir: Path, output_dir: Path) -> Path:
     package = ElementTree.parse(source / "PackageContents.xml").getroot()
     package.set("AppVersion", match[1])
     package.set("ProductCode", f"{{{uuid.uuid5(uuid.UUID(package.attrib['UpgradeCode']), version)}}}")
-    module = package.find("./Components/ComponentEntry").attrib["ModuleName"]
-    libraries = sorted(publish_dir.glob("*.dll"))
-    names = {path.name for path in libraries}
-    for required in (Path(module).name, "AncadXlsx.Core.dll", "ClosedXML.dll"):
-        if required not in names:
-            raise ValueError(f"{required} is missing from {publish_dir}")
-    if {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"} & {name.lower() for name in names}:
+    libraries = {}
+    for publish_dir in publish_dirs:
+        for library in publish_dir.glob("*.dll"):
+            previous = libraries.setdefault(library.name, library)
+            if previous != library and not cmp(previous, library, shallow=False):
+                raise ValueError(f"The two builds contain different copies of {library.name}.")
+
+    required = {Path(entry.attrib["ModuleName"]).name for entry in package.findall("./Components/ComponentEntry")}
+    required.update(("AncadXlsx.Core.dll", "ClosedXML.dll"))
+    if missing := required - libraries.keys():
+        raise ValueError(f"Missing DLLs: {', '.join(sorted(missing))}")
+    if {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"} & {name.lower() for name in libraries}:
         raise ValueError("The publish directory contains Autodesk assemblies supplied by AutoCAD.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -38,8 +44,8 @@ def build_bundle(version: str, publish_dir: Path, output_dir: Path) -> Path:
             f"{bundle}/PackageContents.xml",
             ElementTree.tostring(package, encoding="utf-8", xml_declaration=True),
         )
-        for library in libraries:
-            archive.write(library, f"{bundle}/Contents/{library.name}")
+        for name, library in sorted(libraries.items()):
+            archive.write(library, f"{bundle}/Contents/{name}")
 
     return archive_path
 
@@ -47,7 +53,7 @@ def build_bundle(version: str, publish_dir: Path, output_dir: Path) -> Path:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--publish-dir", required=True, type=Path)
+    parser.add_argument("--publish-dir", required=True, type=Path, action="append")
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     print(build_bundle(args.version, args.publish_dir, args.output_dir))

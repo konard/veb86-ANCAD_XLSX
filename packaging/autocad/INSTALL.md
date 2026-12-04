@@ -2,6 +2,8 @@
 
 Поддерживаются AutoCAD 2020–2024 для 64-разрядной Windows с установленной
 .NET Framework 4.8 или 4.8.1. Для копирования пакета в свой профиль права администратора не нужны.
+Для AutoCAD 2020 проверьте наличие .NET Framework 4.8 или 4.8.1 заранее.
+Для самой версии AutoCAD 2020 Autodesk указывает .NET Framework 4.7 в [таблице совместимости](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Customization/files/GUID-A6C680F2-DE2E-418A-A182-E4884073338A.htm).
 
 1. Закройте AutoCAD. Скачайте `ANCAD_XLSX-manual-install-v<версия>.zip` из [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases).
 2. Если в свойствах ZIP есть флажок «Разблокировать», установите его перед распаковкой.

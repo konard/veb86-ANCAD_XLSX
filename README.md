@@ -26,9 +26,14 @@ dotnet test -c Release            # net8.0; на Windows дополнитель�
 dotnet pack src/AncadXlsx.Core -c Release -o artifacts
 ```
 
-Готовые пакеты `AncadXlsx.Core.*.nupkg` (с DLL для `net48` и `net8.0`) публикуются в
-[GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases) и GitHub Packages при создании тега `v*`
-(см. [.github/workflows/ci.yml](.github/workflows/ci.yml)).
+Чтобы создать выпуск, обновите `<Version>` в [Directory.Build.props](Directory.Build.props) и отправьте изменение
+в основную ветку. После тестов и проверки архива на Windows процесс
+[CI](.github/workflows/ci.yml) создаст тег `v<версия>` на проверенном коммите и опубликует выпуск этой версии.
+Повторные коммиты с уже выпущенной версией не создают новый выпуск. Отправка тега `v*` также запускает
+публикацию, используя версию из тега. Процесс CI можно запустить вручную на основной ветке или теге.
+
+В [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases) выкладываются архив ручной установки AutoCAD,
+DLL библиотеки и пакеты NuGet для `net48` и `net8.0`. Пакет `AncadXlsx.Core` также публикуется в GitHub Packages.
 
 ## Ручная установка в AutoCAD 2020–2024
 

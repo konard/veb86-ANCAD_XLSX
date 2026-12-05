@@ -5,7 +5,7 @@ scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.github/scripts" && pwd)"
 sandbox="$(mktemp -d)"
 trap 'rm -rf "$sandbox"' EXIT
 
-export GITHUB_OUTPUT="$sandbox/outputs" DEFAULT_BRANCH=main
+export GITHUB_OUTPUT="$sandbox/outputs" DEFAULT_BRANCH=main REF_DELETED=false
 export GITHUB_REPOSITORY=example/ancad GITHUB_REPOSITORY_OWNER=example GH_TOKEN=fake
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
@@ -61,6 +61,7 @@ check_version() {
 }
 
 check_version push refs/heads/main 1.2.3 v1.2.3
+REF_DELETED=true check_version push refs/heads/main 1.2.3
 check_version workflow_dispatch refs/heads/main 1.2.3 v1.2.3
 check_version push refs/tags/v1.3-rc.1 1.3-rc.1 v1.3-rc.1
 check_version workflow_dispatch refs/tags/v1.3-rc.1 1.3-rc.1 v1.3-rc.1

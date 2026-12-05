@@ -30,6 +30,15 @@ dotnet pack src/AncadXlsx.Core -c Release -o artifacts
 [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases) и GitHub Packages при создании тега `v*`
 (см. [.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
+## Ручная установка в AutoCAD 2020–2024
+
+Скачайте архив `ANCAD_XLSX-manual-install-v<версия>.zip` из [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases)
+и скопируйте папку `ANCAD_XLSX.bundle` в `%APPDATA%\Autodesk\ApplicationPlugins`.
+Установка в профиль пользователя не требует прав администратора. AutoCAD загружает пакет при запуске.
+В открытом чертеже выполните `ANCADXLSXCHECK` и убедитесь, что появилось сообщение `ANCAD_XLSX: OK`.
+Требования к Windows и .NET Framework, настройки доверенного расположения, обновление и удаление
+описаны в [INSTALL.md](packaging/autocad/INSTALL.md), который также входит в архив.
+
 ## Быстрый старт: экспорт по шаблону
 
 ```csharp
@@ -142,10 +151,12 @@ AncadXlsxTrace.Source.Listeners.Add(new ConsoleTraceListener());
 
 ```text
 ANCAD_XLSX/
-├── .github/workflows/       # CI: сборка, тесты (Linux/Windows, net8.0/net48), NuGet, публикация
+├── .github/workflows/       # CI: сборка, тесты, публикация NuGet и ZIP для AutoCAD
 ├── docs/                    # Синтаксис тегов шаблонов
 ├── examples/                # Эталонный шаблон .xlsx, данные JSON/XML, консольный пример
-├── experiments/             # Проверки поведения ClosedXML, использованные при разработке
+├── experiments/             # Проверки поведения ClosedXML и проверка архива AutoCAD
+├── packaging/autocad/       # Манифест, инструкция и сборка архива ручной установки
+├── src/AncadXlsx.AutoCAD/   # Точка входа AutoCAD 2020–2024
 ├── src/AncadXlsx.Core/      # Библиотека
 ├── tests/AncadXlsx.Tests/   # Unit-тесты (xUnit)
 ├── AncadXlsx.sln

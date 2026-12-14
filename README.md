@@ -35,7 +35,7 @@ dotnet pack src/AncadXlsx.Core -c Release -o artifacts
 В [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases) выкладываются архив ручной установки AutoCAD,
 DLL библиотеки и пакеты NuGet для `net48` и `net8.0`. Пакет `AncadXlsx.Core` также публикуется в GitHub Packages.
 
-## Ручная установка в AutoCAD 2020–2024
+## Ручная установка в AutoCAD 2020–2027
 
 Скачайте архив `ANCAD_XLSX-manual-install-v<версия>.zip` из [GitHub Releases](https://github.com/veb86/ANCAD_XLSX/releases)
 и скопируйте папку `ANCAD_XLSX.bundle` в `%APPDATA%\Autodesk\ApplicationPlugins`.
@@ -43,6 +43,19 @@ DLL библиотеки и пакеты NuGet для `net48` и `net8.0`. Па�
 В открытом чертеже выполните `ANCADXLSXCHECK` и убедитесь, что появилось сообщение `ANCAD_XLSX: OK`.
 Требования к Windows и .NET Framework, настройки доверенного расположения, обновление и удаление
 описаны в [INSTALL.md](packaging/autocad/INSTALL.md), который также входит в архив.
+
+## Выгрузка XDATA из AutoCAD
+
+1. Введите `ANCADXLSXEXPORT` в командной строке открытого чертежа.
+2. Выберите `Selected` и выделите примитивы или выберите `All` для обхода модели и всех листов чертежа.
+3. Откройте шаблон `.xlsx`, затем выберите имя готового отчёта. Плагин предложит имя чертежа и суффикс шаблона.
+   Предупреждения о данных и формулах выводятся в командную строку.
+
+В таблице `Entities` каждая строка представляет примитив с XDATA. В строке шаблона
+`<zquery source="Entities">` справа от открывающего тега укажите идентификаторы параметров, сохранённых
+[acadPaletteSetXDATA](https://github.com/veb86/acadPaletteSetXDATA). Готовый шаблон и сценарий заполнения чертежа
+описаны в [examples/](examples/README.md#выгрузка-xdata-из-autocad).
+Имена таблиц для `Table` и `Repeat` приведены в [описании XDATA в шаблонах](docs/template-syntax.md#данные-xdata-из-autocad).
 
 ## Быстрый старт: экспорт по шаблону
 

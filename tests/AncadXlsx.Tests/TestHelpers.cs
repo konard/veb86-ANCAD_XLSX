@@ -38,6 +38,19 @@ internal sealed class TempDir : IDisposable
 internal static class TestHelpers
 {
     /// <summary>Creates a template workbook with <paramref name="build"/> and saves it to <paramref name="path"/>.</summary>
+    public static string ExamplesDirectory()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "AncadXlsx.sln")))
+            {
+                return Path.Combine(dir.FullName, "examples");
+            }
+        }
+
+        throw new DirectoryNotFoundException("Repository root (AncadXlsx.sln) not found.");
+    }
+
     public static string SaveTemplate(string path, Action<XLWorkbook> build)
     {
         using var workbook = new XLWorkbook();

@@ -13,19 +13,6 @@ namespace AncadXlsx.Tests;
 /// <summary>Stage 4: the reference template committed to <c>examples/</c> renders without warnings.</summary>
 public class ExampleTemplateTests
 {
-    private static string ExamplesDirectory()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "AncadXlsx.sln")))
-            {
-                return Path.Combine(dir.FullName, "examples");
-            }
-        }
-
-        throw new DirectoryNotFoundException("Repository root (AncadXlsx.sln) not found.");
-    }
-
     [Fact]
     public void RendersReferencePanelReport()
     {

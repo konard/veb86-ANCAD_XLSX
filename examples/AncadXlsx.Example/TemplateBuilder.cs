@@ -26,6 +26,34 @@ internal static class TemplateBuilder
         wb.SaveAs(path);
     }
 
+    public static void SaveXData(string path)
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("XDATA");
+        sheet.Cell("B1").Value = "Мощность";
+        sheet.Cell("C1").Value = "Нарастающий итог";
+        sheet.Cell("D1").Value = "Наименование";
+        Header(sheet.Range("B1:D1"));
+        sheet.Cell("A2").Value = "<zquery source=\"Entities\" filter=\"InSpec = true\" sort=\"Power ASC\">";
+        sheet.Cell("B2").Value = "Power";
+        sheet.Cell("C2").FormulaA1 = "SUM($B$2:B2)";
+        sheet.Cell("D2").Value = "NMO_Name";
+        sheet.Cell("E2").Value = "</zquery>";
+        DataRow(sheet.Range("B2:D2"));
+        sheet.Range("B2:C2").Style.NumberFormat.Format = "0.00";
+        sheet.Row(2).Height = 24;
+        sheet.Columns("B:C").Width = 22;
+        sheet.Column("D").Width = 28;
+        Service(sheet, "A2", "E2");
+
+        var settings = workbook.AddWorksheet("<workbook>SET");
+        settings.Cell("A1").Value = "suffix";
+        settings.Cell("B1").Value = "_xdata";
+        settings.Cell("A2").Value = "delete";
+        settings.Cell("B2").Value = "<workbook>SET";
+        workbook.SaveAs(path);
+    }
+
     private static void Header(IXLRange range)
     {
         range.Style.Font.Bold = true;

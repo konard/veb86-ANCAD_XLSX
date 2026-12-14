@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Run the adapter without loading the Autodesk SDK or starting AutoCAD. -->
+    <Compile Include="../../src/AncadXlsx.AutoCAD/XDataTables.cs" Link="AutoCAD/XDataTables.cs" />
+    <Compile Include="../../src/AncadXlsx.AutoCAD/WorkbookCheck.cs" Link="AutoCAD/WorkbookCheck.cs" />
+    <Compile Include="../../src/AncadXlsx.AutoCAD/Polyfills.cs" Link="AutoCAD/Polyfills.cs" />
     <ProjectReference Include="..\..\src\AncadXlsx.Core\AncadXlsx.Core.csproj" />
   </ItemGroup>
 

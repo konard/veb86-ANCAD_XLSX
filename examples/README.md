@@ -50,3 +50,27 @@ Warnings:          0
 
 Подробное описание тегов — [docs/template-syntax.md](../docs/template-syntax.md).
 Тест `tests/AncadXlsx.Tests/ExampleTemplateTests.cs` рендерит этот шаблон и проверяет вычисленные значения.
+
+
+## Выгрузка XDATA из AutoCAD
+
+1. В пустом чертеже откройте пространство модели, загрузите [xdata-sample.lsp](data/xdata-sample.lsp)
+   через `APPLOAD` и выполните `ANCADXLSXSAMPLE`. Появятся три линии с XDATA `BobrovXDATA` v2.
+2. Выполните `ANCADXLSXEXPORT`, выберите `All`, откройте [xdata-report.xlsx](templates/xdata-report.xlsx)
+   и сохраните предложенный файл с суффиксом `_xdata`.
+3. Фильтр `InSpec = true` оставит две строки. В `B2:B3` будут числа 2,5 и 7,5.
+   В `C2` останется `=SUM($B$2:B2)`, а в `C3` появится `=SUM($B$2:B3)` со значением 10.
+4. Повторите с `Selected` и выберите только левую линию. В отчёте останется одна строка
+   со значением 7,5. Для проверки области `All` можно создать пример на листе и начать экспорт из модели.
+
+Строка 2 шаблона задаёт вывод параметров.
+
+| A2 | B2 | C2 | D2 | E2 |
+| --- | --- | --- | --- | --- |
+| `<zquery source="Entities" filter="InSpec = true" sort="Power ASC">` | `Power` | `=SUM($B$2:B2)` | `NMO_Name` | `</zquery>` |
+
+Пересоздание шаблона из исходного кода
+
+```bash
+dotnet run --project examples/AncadXlsx.Example -- --create-xdata-template
+```

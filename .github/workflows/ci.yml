@@ -79,7 +79,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Version
         id: version
@@ -104,11 +106,13 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
-          for year in 2020 2021; do
-            dotnet publish src/AncadXlsx.AutoCAD -c Release -o "$RUNNER_TEMP/autocad-$year" "-p:Version=$VERSION" "-p:AutoCADYear=$year"
+          publish_dirs=()
+          for year in 2020 2021 2025 2027; do
+            destination="$RUNNER_TEMP/autocad-$year"
+            dotnet publish src/AncadXlsx.AutoCAD -c Release -o "$destination" "-p:Version=$VERSION" "-p:AutoCADYear=$year"
+            publish_dirs+=(--publish-dir "$destination")
           done
-          python3 packaging/autocad/build_bundle.py --version "$VERSION" \
-            --publish-dir "$RUNNER_TEMP/autocad-2020" --publish-dir "$RUNNER_TEMP/autocad-2021" --output-dir artifacts
+          python3 packaging/autocad/build_bundle.py --version "$VERSION" "${publish_dirs[@]}" --output-dir artifacts
 
       - uses: actions/upload-artifact@v4
         with:
@@ -138,7 +142,13 @@ jobs:
           name: autocad-manual-install
           path: artifacts
 
-      - name: Extract and verify on .NET Framework
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Extract and verify on .NET Framework, .NET 8, and .NET 10
         shell: powershell
         run: ./experiments/AutoCADBundle/Verify-Bundle.ps1 -ArchiveDirectory artifacts
 

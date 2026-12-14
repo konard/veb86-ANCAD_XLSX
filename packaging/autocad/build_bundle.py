@@ -2,7 +2,7 @@
 
 import argparse
 from filecmp import cmp
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import uuid
 from xml.etree import ElementTree
@@ -19,19 +19,37 @@ def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Pa
     app_version = match[1] if "." in match[1] else f"{match[1]}.0"
     package.set("AppVersion", app_version)
     package.set("ProductCode", f"{{{uuid.uuid5(uuid.UUID(package.attrib['UpgradeCode']), version)}}}")
+    locations = (PurePosixPath(entry.attrib["ModuleName"]) for entry in package.findall("./Components/ComponentEntry"))
+    modules = {module.name: module for module in locations}
+    installed_modules = set()
     runtime_files = {}
+    host_assemblies = {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"}
     for publish_dir in publish_dirs:
-        for path in [*publish_dir.glob("*.dll"), *publish_dir.glob("AncadXlsx.AutoCAD.*.dll.config")]:
-            previous = runtime_files.setdefault(path.name, path)
+        published_modules = [module for name, module in modules.items() if (publish_dir / name).is_file()]
+        if len(published_modules) != 1:
+            raise ValueError(f"Expected one AutoCAD module in {publish_dir}.")
+        module = published_modules[0]
+        installed_modules.add(module.name)
+        required = {module.name, "AncadXlsx.Core.dll", "ClosedXML.dll"}
+        if module.parent == PurePosixPath("Contents"):
+            required.add(f"{module.name}.config")
+        else:
+            required.add(f"{module.stem}.deps.json")
+        for path in [*publish_dir.glob("*.dll"), *(publish_dir / name for name in sorted(required) if not name.endswith(".dll"))]:
+            if path.name.lower() in host_assemblies:
+                raise ValueError(f"{path.name} is supplied by AutoCAD.")
+            if not path.is_file():
+                raise ValueError(f"Missing runtime file: {path}.")
+            member = module.with_name(path.name)
+            previous = runtime_files.setdefault(member, path)
             if previous != path and not cmp(previous, path, shallow=False):
-                raise ValueError(f"The two builds contain different copies of {path.name}.")
+                raise ValueError(f"The builds contain different copies of {member}.")
+            required.discard(path.name)
+        if required:
+            raise ValueError(f"Missing runtime files from {publish_dir}: {', '.join(sorted(required))}.")
 
-    modules = {Path(entry.attrib["ModuleName"]).name for entry in package.findall("./Components/ComponentEntry")}
-    required = modules | {f"{name}.config" for name in modules} | {"AncadXlsx.Core.dll", "ClosedXML.dll"}
-    if missing := required - runtime_files.keys():
-        raise ValueError(f"Missing runtime files: {', '.join(sorted(missing))}")
-    if {"accoremgd.dll", "acdbmgd.dll", "acmgd.dll"} & {name.lower() for name in runtime_files}:
-        raise ValueError("The publish directory contains Autodesk assemblies supplied by AutoCAD.")
+    if missing := modules.keys() - installed_modules:
+        raise ValueError(f"Missing AutoCAD builds: {', '.join(sorted(missing))}.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     archive_path = output_dir / f"ANCAD_XLSX-manual-install-v{version}.zip"
@@ -45,8 +63,8 @@ def build_bundle(version: str, publish_dirs: list[Path], output_dir: Path) -> Pa
             f"{bundle}/PackageContents.xml",
             ElementTree.tostring(package, encoding="utf-8", xml_declaration=True),
         )
-        for name, path in sorted(runtime_files.items()):
-            archive.write(path, f"{bundle}/Contents/{name}")
+        for member, path in sorted(runtime_files.items()):
+            archive.write(path, f"{bundle}/{member}")
 
     return archive_path
 

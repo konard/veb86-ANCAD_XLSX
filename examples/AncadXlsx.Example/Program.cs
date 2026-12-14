@@ -23,7 +23,9 @@ internal static class Program
                                 the suffix from <workbook>SET is appended to the file name
           --dump <path>         print every sheet of a workbook (values, formulas, cached results) and exit
           --strict              exit with code 1 if the export report contains warnings
-          --create-template     regenerate the reference template and exit
+          --create-template     regenerate the panel report template and exit
+          --create-xdata-template
+                                regenerate the AutoCAD XDATA template and exit
           --create-data         regenerate examples/data/panel-report.json and .xml and exit
           --help                show this help
         """;
@@ -31,7 +33,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         string? template = null, data = null, output = null, dump = null;
-        bool strict = false, createTemplate = false, createData = false;
+        bool strict = false, createTemplate = false, createXDataTemplate = false, createData = false;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -42,6 +44,7 @@ internal static class Program
                 case "--dump": dump = Next(args, ref i); break;
                 case "--strict": strict = true; break;
                 case "--create-template": createTemplate = true; break;
+                case "--create-xdata-template": createXDataTemplate = true; break;
                 case "--create-data": createData = true; break;
                 case "--help" or "-h":
                     Console.WriteLine(Usage);
@@ -60,6 +63,15 @@ internal static class Program
         }
 
         var examples = FindExamplesDirectory();
+        if (createXDataTemplate)
+        {
+            template ??= Path.Combine(examples, "templates", "xdata-report.xlsx");
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(template))!);
+            TemplateBuilder.SaveXData(template);
+            Console.WriteLine($"Template: {Path.GetFullPath(template)}");
+            return 0;
+        }
+
         template ??= Path.Combine(examples, "templates", "panel-report.xlsx");
         data ??= Path.Combine(examples, "data", "panel-report.json");
         output ??= Path.Combine(examples, "output", "panel-report.xlsx");

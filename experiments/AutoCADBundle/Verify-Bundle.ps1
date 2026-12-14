@@ -27,7 +27,7 @@ if ($package.Name -cne 'ANCAD_XLSX' -or $package.AppVersion -cne $manifestVersio
 }
 
 foreach ($hostAssembly in 'AcCoreMgd.dll', 'AcDbMgd.dll', 'AcMgd.dll') {
-    if (Test-Path -LiteralPath (Join-Path $bundle "Contents/$hostAssembly")) {
+    if (Get-ChildItem -LiteralPath $bundle -Recurse -Filter $hostAssembly -File) {
         throw "The ZIP redistributes $hostAssembly, which AutoCAD supplies."
     }
 }
@@ -35,10 +35,12 @@ foreach ($hostAssembly in 'AcCoreMgd.dll', 'AcDbMgd.dll', 'AcMgd.dll') {
 $expectedComponents = @(
     @{ Module = './Contents/AncadXlsx.AutoCAD.2020.dll'; Min = 'R23.1'; Max = 'R23.1' }
     @{ Module = './Contents/AncadXlsx.AutoCAD.2021.dll'; Min = 'R24.0'; Max = 'R24.3' }
+    @{ Module = './Contents/2025/AncadXlsx.AutoCAD.2025.dll'; Min = 'R25.0'; Max = 'R25.1'; Target = 'net8.0' }
+    @{ Module = './Contents/2027/AncadXlsx.AutoCAD.2027.dll'; Min = 'R26.0'; Max = 'R26.0'; Target = 'net10.0' }
 )
 $components = @($package.Components.ComponentEntry)
 if ($components.Count -ne $expectedComponents.Count) {
-    throw 'Expected one component for AutoCAD 2020 and one for AutoCAD 2021-2024.'
+    throw 'Expected four components for AutoCAD 2020-2027.'
 }
 
 foreach ($expected in $expectedComponents) {
@@ -52,6 +54,16 @@ foreach ($expected in $expectedComponents) {
 
     # Run the same workbook check exposed by ANCADXLSXCHECK, using only the archive's DLLs.
     $module = Join-Path $bundle $component.ModuleName
+    if ($expected.Target) {
+        $null = Get-Item -LiteralPath ([System.IO.Path]::ChangeExtension($module, '.deps.json'))
+        $project = Join-Path $PSScriptRoot 'RuntimeCheck/RuntimeCheck.csproj'
+        dotnet run --project $project --framework $expected.Target --configuration Release -- $module
+        if ($LASTEXITCODE -ne 0) {
+            throw "Workbook check failed on $($expected.Target) for $module."
+        }
+        continue
+    }
+
     $null = Get-Item -LiteralPath "$module.config"
     $assembly = [System.Reflection.Assembly]::LoadFrom($module)
     if ($assembly.GetName().ProcessorArchitecture -ne 'Amd64') {

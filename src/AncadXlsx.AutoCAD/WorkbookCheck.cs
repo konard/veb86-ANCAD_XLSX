@@ -1,28 +1,57 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using AncadXlsx.Core;
 using ClosedXML.Excel;
 
 namespace AncadXlsx.AutoCAD;
 
+[Serializable]
+internal sealed record WorkbookExport(string? OutputFilePath, int EntityCount, string[] Warnings);
+
 public sealed class WorkbookCheck : MarshalByRefObject
 {
-    public void Run()
+    internal void Run(XDataEntity[] entities)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Check");
-        sheet.Cell("A1").Value = "Value";
-        sheet.Cell("A2").FormulaA1 = "SUM(20,22)";
+        sheet.Cell("B1").Value = "Power";
+        sheet.Cell("C1").Value = "Total";
+        sheet.Cell("A2").Value = "<zquery source=\"Entities\" sort=\"Power ASC\">";
+        sheet.Cell("B2").Value = "Power";
+        sheet.Cell("C2").FormulaA1 = "SUM($B$2:B2)";
+        sheet.Cell("D2").Value = "</zquery>";
 
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        stream.Position = 0;
+        using var template = new MemoryStream();
+        workbook.SaveAs(template);
+        template.Position = 0;
 
-        using var data = new XlsxDataReader().ReadToDataSet(stream, new XlsxReadOptions { RecalculateFormulas = true });
-        if (data.Tables["Check"]?.Rows[0]["Value"] is not double value || value != 42 ||
-            XlsxDataReader.GetWarnings(data).Count != 0)
+        var warnings = new List<string>();
+        using var snapshot = XDataTables.Create(entities, warnings);
+        using var output = new MemoryStream();
+        var report = new XlsxTemplateEngine().Render(template, output, snapshot);
+        output.Position = 0;
+
+        using var data = new XlsxDataReader().ReadToDataSet(output);
+        if (data.Tables["Check"]?.Rows[1]["Total"] is not double value || value != 42 ||
+            warnings.Count != 0 || report.Warnings.Count != 0 || XlsxDataReader.GetWarnings(data).Count != 0)
         {
             throw new InvalidOperationException("ANCAD_XLSX: the workbook check failed.");
         }
+    }
+
+    internal WorkbookExport Export(XDataEntity[] entities, string templatePath, string outputPath)
+    {
+        var warnings = new List<string>();
+        using var data = XDataTables.Create(entities, warnings);
+        var count = data.Tables["Entities"]!.Rows.Count;
+        if (count == 0)
+        {
+            return new WorkbookExport(null, count, warnings.ToArray());
+        }
+
+        var report = new XlsxTemplateEngine().Render(new TemplateExportRequest(templatePath, outputPath, data));
+        warnings.AddRange(report.Warnings);
+        return new WorkbookExport(report.OutputFilePath, count, warnings.ToArray());
     }
 }

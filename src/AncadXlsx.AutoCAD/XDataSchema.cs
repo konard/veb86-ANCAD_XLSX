@@ -16,6 +16,8 @@ internal sealed record XDataSchemaRecord(string Path, XDataValue[] Values);
 // The palette's NOD/VELEC records, detached from Autodesk and decoded in the workbook AppDomain.
 internal sealed class XDataSchema
 {
+    private static readonly HashSet<string> ReservedIds = new(StringComparer.OrdinalIgnoreCase)
+        { "_Handle", "_EntityType", "_Layer", "TEMPLATE", "DEVICE_ID", "FMT" };
     private readonly Dictionary<string, JObject> parameters = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, JObject> templates = new(StringComparer.OrdinalIgnoreCase);
 
@@ -75,9 +77,7 @@ internal sealed class XDataSchema
         foreach (var reference in references)
         {
             var id = Text(reference) ?? Text((reference as JObject)?["id"]);
-            if (string.IsNullOrWhiteSpace(id) || id!.StartsWith("_", StringComparison.Ordinal) ||
-                id.Equals("TEMPLATE", StringComparison.OrdinalIgnoreCase) || id.Equals("DEVICE_ID", StringComparison.OrdinalIgnoreCase) ||
-                id.Equals("FMT", StringComparison.OrdinalIgnoreCase)) continue;
+            if (string.IsNullOrWhiteSpace(id) || ReservedIds.Contains(id!)) continue;
             if (!parameters.TryGetValue(id, out var parameter))
             {
                 Warn(warnings, templateId, $"параметр '{id}' не найден.");
@@ -127,7 +127,7 @@ internal sealed class XDataSchema
             }
             else if (code == 303)
             {
-                name = (string?)Parse(Join(values, ref i, 303)) ?? throw new FormatException("повреждено имя поля.");
+                name = Text(Parse(Join(values, ref i, 303))) ?? throw new FormatException("повреждено имя поля.");
             }
             else throw new FormatException("ожидается имя поля Xrecord.");
             if (i == values.Length) throw new FormatException("нет значения поля '" + name + "'.");

@@ -131,9 +131,9 @@ public class XDataDefaultsTests
         var warnings = new List<string>();
         var records = new[]
         {
-            new XDataSchemaRecord("PARAMETERS/Name", new XDataValue[]
+            new XDataSchemaRecord("PARAMETERS/_Name", new XDataValue[]
             {
-                new(303, "\"i"), new(303, "d\""), new(300, "Name"), new(1, "type"), new(300, "String"),
+                new(303, "\"i"), new(303, "d\""), new(300, "_Name"), new(1, "type"), new(300, "String"),
                 new(1, "default"), new(302, "\"2026-12-18T00:00:00Z\""),
             }),
             new XDataSchemaRecord("PARAMETERS/Count", new XDataValue[]
@@ -142,19 +142,19 @@ public class XDataDefaultsTests
             }),
             new XDataSchemaRecord("TEMPLATES/Test", new XDataValue[]
             {
-                new(1, "id"), new(300, "Test"), new(1, "parameters"), new(302, "[\"Name\",{\"id\":\"Count\",\"default\":3}]"),
+                new(1, "id"), new(300, "Test"), new(1, "parameters"), new(302, "[\"_Name\",{\"id\":\"Count\",\"default\":3}]"),
             }),
             new XDataSchemaRecord("TEMPLATES/Null", new XDataValue[]
             {
-                new(1, "id"), new(300, "Null"), new(1, "parameters"), new(302, "[{\"id\":\"Name\",\"default\":null},{\"id\":\"Count\",\"default\":\"bad\"}]"),
+                new(1, "id"), new(300, "Null"), new(1, "parameters"), new(302, "[{\"id\":\"_Name\",\"default\":null},{\"id\":\"Count\",\"default\":\"bad\"}]"),
             }),
         };
         using var data = XDataTables.Create(new[] { Device("A", "Test"), Device("B", "Null") }, warnings, records);
         Assert.Single(warnings);
         Assert.Contains("Null/Count", warnings[0]);
-        Assert.Equal("2026-12-18T00:00:00Z", data.Tables["Entities"]!.Rows[0]["Name"]);
+        Assert.Equal("2026-12-18T00:00:00Z", data.Tables["Entities"]!.Rows[0]["_Name"]);
         Assert.Equal(3, data.Tables["Entities"]!.Rows[0]["Count"]);
-        Assert.Equal(DBNull.Value, data.Tables["Entities"]!.Rows[1]["Name"]);
+        Assert.Equal(DBNull.Value, data.Tables["Entities"]!.Rows[1]["_Name"]);
         Assert.Equal(DBNull.Value, data.Tables["Entities"]!.Rows[1]["Count"]);
     }
 

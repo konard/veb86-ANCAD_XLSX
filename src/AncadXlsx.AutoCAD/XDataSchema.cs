@@ -77,7 +77,7 @@ internal sealed class XDataSchema
         foreach (var reference in references)
         {
             var id = Text(reference) ?? Text((reference as JObject)?["id"]);
-            if (string.IsNullOrWhiteSpace(id) || ReservedIds.Contains(id!)) continue;
+            if (id is null || string.IsNullOrWhiteSpace(id) || ReservedIds.Contains(id)) continue;
             if (!parameters.TryGetValue(id, out var parameter))
             {
                 Warn(warnings, templateId, $"параметр '{id}' не найден.");

@@ -74,3 +74,28 @@ Warnings:          0
 ```bash
 dotnet run --project examples/AncadXlsx.Example -- --create-xdata-template
 ```
+
+
+## Умолчания схемы и шаблона
+
+[issue7-schema.json](data/issue7-schema.json) — полная схема из [задачи #7](https://github.com/veb86/ANCAD_XLSX/issues/7).
+
+1. В пустом чертеже импортируйте этот JSON командой палитры `VELEC_SCHEMA_IMPORT`.
+2. Загрузите [xdata-defaults-sample.lsp](data/xdata-defaults-sample.lsp) через `APPLOAD` и выполните
+   `ANCADXLSXDEFAULTS` в модели. Создаются пять линий; у первых четырёх записан только `TEMPLATE`,
+   у пятой явно заданы `CABLE_Add = 0` и `CABLE_AutoGen = false`.
+3. Создайте XLSX с такой строкой и выберите его в `ANCADXLSXEXPORT` (`All`):
+
+| A1 | B1 | C1 | D1 | E1 | F1 |
+| --- | --- | --- | --- | --- | --- |
+| `<zquery source="Entities" sort="_Handle">` | `SYSTEMTYPE` | `DeviceType` | `CABLE_Add` | `CABLE_AutoGen` | `</zquery>` |
+
+У камеры и электропотребителя в B будут `Device`, в C — `Камера наблюдения` и `Электропотребитель`.
+Кабель получает `Cable`, число 1 и логическое `true`; суперлиния — `SuperLine`.
+Последняя линия сохраняет явные 0 и `false`. Несвязанные с шаблоном ячейки остаются пустыми.
+При `Selected` выберите, например, только камеру: её типы также должны появиться из схемы.
+До исправления колонки умолчаний отсутствовали и фильтр `SYSTEMTYPE = 'Device'` выдавал предупреждение.
+
+`XDataDefaultsTests` проверяет ту же схему через Xrecord, фильтры XLSX, нативные типы и приоритет
+явных значений; `DrawingSchemaTests` проверяет чтение NOD через имитацию API AutoCAD.
+Проверка распакованного архива в CI также использует умолчание параметра и передачу схемы в AppDomain.

@@ -8,9 +8,10 @@ namespace AncadXlsx.AutoCAD;
 internal static class DrawingXData
 {
     // Null selection means all drawable entities in model space and every paper-space layout.
-    public static XDataEntity[] Read(Database database, ObjectId[]? selection)
+    public static XDataEntity[] Read(Database database, ObjectId[]? selection, out XDataSchemaRecord[] schema, ICollection<string> warnings)
     {
         using var transaction = database.TransactionManager.StartOpenCloseTransaction();
+        schema = DrawingSchema.Read(database, transaction, warnings);
         var result = new List<XDataEntity>();
         foreach (var id in selection ?? LayoutEntities(database, transaction))
         {

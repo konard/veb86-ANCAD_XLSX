@@ -61,7 +61,12 @@ public sealed class Commands
                 return;
             }
 
-            var entities = DrawingXData.Read(document.Database, ids);
+            var schemaWarnings = new System.Collections.Generic.List<string>();
+            var entities = DrawingXData.Read(document.Database, ids, out var schema, schemaWarnings);
+            foreach (var warning in schemaWarnings)
+            {
+                editor.WriteMessage("\nANCAD_XLSX: " + warning);
+            }
             if (entities.Length == 0)
             {
                 editor.WriteMessage("\nANCAD_XLSX: примитивы с данными XDATA палитры не найдены.");
@@ -73,7 +78,7 @@ public sealed class Commands
             {
                 var drawingName = Path.GetFileNameWithoutExtension(document.Name);
                 var stagingPath = Path.Combine(staging.FullName, drawingName + ".xlsx");
-                var export = RunWorkbookTask(worker => worker.Export(entities, templatePath, stagingPath));
+                var export = RunWorkbookTask(worker => worker.Export(entities, templatePath, stagingPath, schema));
                 foreach (var warning in export.Warnings)
                 {
                     editor.WriteMessage("\nANCAD_XLSX: " + warning);
@@ -148,11 +153,22 @@ public sealed class Commands
         {
             new XDataEntity("1", "LINE", "0", new XDataValue[]
             {
-                new(1001, "BobrovXDATA"), new(1070, (short)2), new(1000, "Power"), new(1040, 20d),
+                new(1001, "BobrovXDATA"), new(1070, (short)2), new(1000, "TEMPLATE"), new(1000, "Check"),
             }),
             new XDataEntity("2", "LINE", "0", new XDataValue[]
             {
                 new(1001, "BobrovXDATA"), new(1070, (short)2), new(1000, "Power"), new(1040, 22d),
+            }),
+        }, new[]
+        {
+            new XDataSchemaRecord("INFO", new XDataValue[] { new(2, "storage"), new(90, 1) }),
+            new XDataSchemaRecord("PARAMETERS/Power", new XDataValue[]
+            {
+                new(1, "id"), new(300, "Power"), new(1, "type"), new(300, "Double"), new(1, "default"), new(40, 20d),
+            }),
+            new XDataSchemaRecord("TEMPLATES/Check", new XDataValue[]
+            {
+                new(1, "id"), new(300, "Check"), new(1, "parameters"), new(302, "[\"Power\"]"),
             }),
         });
         return true;

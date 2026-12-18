@@ -21,8 +21,9 @@ internal static class XDataTables
     public static bool IsPaletteApplication(string? name) =>
         Array.Exists(Applications, app => string.Equals(app, name, StringComparison.OrdinalIgnoreCase));
 
-    public static DataSet Create(IEnumerable<XDataEntity> entities, ICollection<string> warnings)
+    public static DataSet Create(IEnumerable<XDataEntity> entities, ICollection<string> warnings, XDataSchemaRecord[]? schemaRecords = null)
     {
+        var schema = XDataSchema.Read(schemaRecords ?? Array.Empty<XDataSchemaRecord>(), warnings);
         var data = new DataSet { Locale = CultureInfo.InvariantCulture };
         var objects = AddTable(data, "Entities", indexed: false);
         foreach (var entity in entities)
@@ -45,7 +46,8 @@ internal static class XDataTables
             switch (version)
             {
                 case 2:
-                    ReadV2(data, row, entity, start + 1, end, warnings);
+                    var storedIds = ReadV2(data, row, entity, start + 1, end, warnings);
+                    schema.Apply(row, entity, storedIds, warnings);
                     break;
                 case > 2:
                     Warn(warnings, entity, $"неподдерживаемая версия ({version}).");
@@ -87,7 +89,7 @@ internal static class XDataTables
         return null;
     }
 
-    private static void ReadV2(DataSet data, DataRow row, XDataEntity entity, int start, int end, ICollection<string> warnings)
+    private static ISet<string> ReadV2(DataSet data, DataRow row, XDataEntity entity, int start, int end, ICollection<string> warnings)
     {
         var values = entity.Values;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -137,6 +139,7 @@ internal static class XDataTables
                 }
             }
         }
+        return seen;
     }
 
     private static void ReadTable(DataSet data, XDataEntity entity, string id, int start, int end, ICollection<string> warnings)

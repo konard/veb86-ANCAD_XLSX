@@ -11,7 +11,7 @@ internal sealed record WorkbookExport(string? OutputFilePath, int EntityCount, s
 
 public sealed class WorkbookCheck : MarshalByRefObject
 {
-    internal void Run(XDataEntity[] entities)
+    internal void Run(XDataEntity[] entities, XDataSchemaRecord[]? schemaRecords = null)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Check");
@@ -27,7 +27,7 @@ public sealed class WorkbookCheck : MarshalByRefObject
         template.Position = 0;
 
         var warnings = new List<string>();
-        using var snapshot = XDataTables.Create(entities, warnings);
+        using var snapshot = XDataTables.Create(entities, warnings, schemaRecords);
         using var output = new MemoryStream();
         var report = new XlsxTemplateEngine().Render(template, output, snapshot);
         output.Position = 0;
@@ -40,10 +40,10 @@ public sealed class WorkbookCheck : MarshalByRefObject
         }
     }
 
-    internal WorkbookExport Export(XDataEntity[] entities, string templatePath, string outputPath)
+    internal WorkbookExport Export(XDataEntity[] entities, string templatePath, string outputPath, XDataSchemaRecord[]? schemaRecords = null)
     {
         var warnings = new List<string>();
-        using var data = XDataTables.Create(entities, warnings);
+        using var data = XDataTables.Create(entities, warnings, schemaRecords);
         var count = data.Tables["Entities"]!.Rows.Count;
         if (count == 0)
         {

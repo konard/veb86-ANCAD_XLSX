@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <ProjectReference Include="../AncadXlsx.Core/AncadXlsx.Core.csproj" />
     <!-- AutoCAD supplies the API at runtime. -->
     <PackageReference Include="AutoCAD.NET.Core" Version="$(AutoCADApiVersion)" PrivateAssets="all" ExcludeAssets="runtime" />

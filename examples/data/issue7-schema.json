@@ -1,0 +1,363 @@
+{
+  "format": "BobrovXDATA.schema",
+  "version": 1,
+  "parameters": [
+    {
+      "id": "SYSTEMTYPE",
+      "type": "String",
+      "caption": "SYSTEMTYPE",
+      "description": "Тип примитива",
+      "group": "System"
+    },
+    {
+      "id": "ELPower",
+      "type": "Double",
+      "caption": "Мощность",
+      "description": "Мощность электропотребления",
+      "group": "Электрика"
+    },
+    {
+      "id": "ELcosf",
+      "type": "Double",
+      "caption": "Коэф. мощности",
+      "description": "Коэффициент мощности",
+      "group": "Электрика"
+    },
+    {
+      "id": "ELVoltage",
+      "type": "Enum",
+      "caption": "Напряжение",
+      "description": "Напряжение питания",
+      "group": "Электрика",
+      "enum": "Voltage"
+    },
+    {
+      "id": "ELAmperage",
+      "type": "CalculatedString",
+      "caption": "Ток",
+      "description": "Ток, А",
+      "group": "Электрика",
+      "format": "=Round((@@[ELPower]*1000)/(if(@@[ELVoltage]=380,sqrt(3),1)*@@[ELVoltage]*@@[ELcosf]),2)"
+    },
+    {
+      "id": "conn_Feeder",
+      "type": "CalculatedString",
+      "caption": "Имя фидера",
+      "description": "Полное имя фидера которое уйдет в кабель",
+      "group": "Подключение",
+      "format": "@@[conn_HeadDev].@@[conn_HeadGroup]"
+    },
+    {
+      "id": "CABLE_RoundTo",
+      "type": "Integer",
+      "caption": "Округлить до:",
+      "description": "Параметр который определяет на сколько будет округлена полученная длина",
+      "default": 1
+    },
+    {
+      "id": "CABLE_AmountD",
+      "type": "CalculatedString",
+      "caption": "Длина",
+      "description": "Длина",
+      "group": "Итого длина",
+      "format": "=Round((((@@[geomLength]*@@[CABLE_Scale])+@@[CABLE_Add])*@@[CABLE_KReserve]),@@[CABLE_RoundTo])"
+    },
+    {
+      "id": "CABLE_Add",
+      "type": "Double",
+      "caption": "Добавить к длине",
+      "description": "Сколько добавить к длине данного сегмента",
+      "default": 1
+    },
+    {
+      "id": "CABLE_AutoGen",
+      "type": "Boolean",
+      "caption": "Каб. сгенерирован",
+      "description": "Автоматически сгенерированный кабель",
+      "group": "Системный"
+    },
+    {
+      "id": "CABLE_Scale",
+      "type": "Double",
+      "caption": "Масштаб",
+      "description": "Масштаб в котором проложен данный сегмент",
+      "default": 1
+    },
+    {
+      "id": "CABLE_KReserve",
+      "type": "Double",
+      "caption": "Коэфф. запаса",
+      "default": 1.3
+    },
+    {
+      "id": "CABLE_MountingMethod",
+      "type": "String",
+      "caption": "Метод монтажа",
+      "description": "Автозаполнение. Методы монтажа"
+    },
+    {
+      "id": "CABLE_Name",
+      "type": "String",
+      "caption": "Имя (фидер) кабеля",
+      "description": "Автоматически заполняется"
+    },
+    {
+      "id": "CABLE_Segment",
+      "type": "Integer",
+      "caption": "Сегмент",
+      "description": "Автоматическое заполнение"
+    },
+    {
+      "id": "SL_MountingMethod",
+      "type": "String",
+      "caption": "Метод монтажа",
+      "description": "Метод монтажа"
+    },
+    {
+      "id": "SL_VSListCable",
+      "type": "String",
+      "caption": "Авт. список кабелей",
+      "description": "Автоматически формируемый спискок кабелей, при автопрокладке"
+    },
+    {
+      "id": "SL_VSLError",
+      "type": "String",
+      "caption": "Авт. ошибка",
+      "description": "Сюда будет записыаться ошибка расчетов или автопрокладки"
+    },
+    {
+      "id": "SL_Name",
+      "type": "String",
+      "caption": "Имя трассы (суперлинии)",
+      "description": "Имя трассы (суперлинии)"
+    },
+    {
+      "id": "Leader1Up",
+      "type": "CalculatedString",
+      "caption": "Верхняя полка",
+      "group": "Выноска №1",
+      "format": "@@[NMO_Name]"
+    },
+    {
+      "id": "Leader2Up",
+      "type": "CalculatedString",
+      "caption": "Верхняя полка",
+      "group": "Выноска №2",
+      "format": "=\"\""
+    },
+    {
+      "id": "Leader2Bottom",
+      "type": "CalculatedString",
+      "caption": "Нижняя полка",
+      "group": "Выноска №2",
+      "format": "=\"\""
+    },
+    {
+      "id": "Leader1Bottom",
+      "type": "CalculatedString",
+      "caption": "Нижняя полка",
+      "group": "Выноска №1",
+      "format": "=\"\""
+    },
+    {
+      "id": "conn",
+      "type": "Repeat",
+      "caption": "Подключение",
+      "description": "Подключение",
+      "group": "Подключение",
+      "fields": {
+        "SL": "conn_SL",
+        "HeadDev": "conn_HeadDev",
+        "HeadGroup": "conn_HeadGroup"
+      }
+    },
+    {
+      "id": "conn_SL",
+      "type": "String",
+      "caption": "Имя трассы",
+      "description": "Имя трассы",
+      "group": "Подключение"
+    },
+    {
+      "id": "conn_HeadDev",
+      "type": "String",
+      "caption": "Имя головного устройства",
+      "description": "Имя головного устройства",
+      "group": "Подключение"
+    },
+    {
+      "id": "conn_HeadGroup",
+      "type": "String",
+      "caption": "Группы в ГУ",
+      "description": "Группы в головном устройства",
+      "group": "Подключение"
+    },
+    {
+      "id": "DeviceType",
+      "type": "String",
+      "caption": "Тип устройства",
+      "description": "Главный тип устройства"
+    },
+    {
+      "id": "DeviceName",
+      "type": "String",
+      "caption": "Имя устройства",
+      "description": "Реальное имя устройства (пример: Розетка, Чайник)",
+      "group": "Электрика"
+    },
+    {
+      "id": "DevPosition",
+      "type": "CalculatedString",
+      "caption": "Позиция",
+      "description": "Позиция по заданию ТХ",
+      "group": "Электрика",
+      "format": "@@[NMO_BaseName]"
+    },
+    {
+      "id": "NMO_Name",
+      "type": "CalculatedString",
+      "caption": "Обозначение",
+      "description": "Полное имя",
+      "group": "Имя",
+      "format": "@@[NMO_Prefix]@@[NMO_BaseName]@@[NMO_Suffix]@@[NMO_Affix]"
+    },
+    {
+      "id": "NMO_BaseName",
+      "type": "String",
+      "caption": "Базовое имя",
+      "description": "Базовое имя",
+      "group": "Имя"
+    },
+    {
+      "id": "NMO_Prefix",
+      "type": "String",
+      "caption": "Префикс",
+      "description": "Префикс",
+      "group": "Имя"
+    },
+    {
+      "id": "NMO_Suffix",
+      "type": "String",
+      "caption": "Суффикс",
+      "description": "Суффикс",
+      "group": "Имя"
+    },
+    {
+      "id": "NMO_Affix",
+      "type": "String",
+      "caption": "Аффикс",
+      "description": "Аффикс",
+      "group": "Имя"
+    }
+  ],
+  "enums": [
+    {
+      "id": "Voltage",
+      "caption": "Напряжение",
+      "items": [
+        {
+          "key": "220V",
+          "caption": "220"
+        },
+        {
+          "key": "380V",
+          "caption": "380"
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "VCAM",
+      "caption": "Видеонаблюдение",
+      "parameters": [
+        {
+          "id": "SYSTEMTYPE",
+          "default": "Device"
+        },
+        {
+          "id": "DeviceType",
+          "default": "Камера наблюдения"
+        },
+        "NMO_Name",
+        "NMO_BaseName",
+        "NMO_Prefix",
+        "NMO_Suffix",
+        "NMO_Affix",
+        "conn",
+        "Leader1Up",
+        "Leader1Bottom",
+        "Leader2Up",
+        "Leader2Bottom"
+      ]
+    },
+    {
+      "id": "SuperLine",
+      "caption": "Суперлиния",
+      "parameters": [
+        {
+          "id": "SYSTEMTYPE",
+          "default": "SuperLine"
+        },
+        "SL_Name",
+        "SL_MountingMethod",
+        "SL_VSListCable",
+        "SL_VSLError",
+        "Leader1Up",
+        "Leader1Bottom"
+      ]
+    },
+    {
+      "id": "Cable",
+      "caption": "Кабель",
+      "parameters": [
+        "CABLE_Name",
+        {
+          "id": "SYSTEMTYPE",
+          "default": "Cable"
+        },
+        "CABLE_RoundTo",
+        "CABLE_Add",
+        "CABLE_Scale",
+        "CABLE_KReserve",
+        "CABLE_MountingMethod",
+        "CABLE_Segment",
+        "CABLE_AmountD",
+        {
+          "id": "CABLE_AutoGen",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "Electrical",
+      "caption": "Электропотребитель",
+      "parameters": [
+        {
+          "id": "SYSTEMTYPE",
+          "default": "Device"
+        },
+        {
+          "id": "DeviceType",
+          "default": "Электропотребитель"
+        },
+        "NMO_Name",
+        "NMO_BaseName",
+        "NMO_Prefix",
+        "NMO_Suffix",
+        "NMO_Affix",
+        "DeviceName",
+        "DevPosition",
+        "ELPower",
+        "ELcosf",
+        "ELVoltage",
+        "ELAmperage",
+        "conn",
+        "Leader1Up",
+        "Leader1Bottom",
+        "Leader2Up",
+        "Leader2Bottom"
+      ]
+    }
+  ]
+}

@@ -6,8 +6,8 @@
 - [x] Read PARAMETERS/TEMPLATES Xrecords once per export, detach them across the workbook AppDomain, decode field fragments and scalar types.
 - [x] Resolve only the assigned template: entity > template > parameter defaults; keep explicit empty/zero/false values and existing legacy/table/repeat behavior.
 - [x] Regression: issue schema with VCAM/Electrical/Cable/SuperLine entities, defaults and overrides, XLSX filter by inherited SYSTEMTYPE, damaged records and unknown templates. Demonstrate failure before the fix.
-- [ ] Document reproduction, add release version, commit/push branch, update PR #8.
-- [ ] Review complete PR diff; verify latest main ancestry, clean tree, current-SHA CI on upstream and fork; wait for review apps and address findings; mark ready.
+- [x] Document reproduction, add release version, commit/push branch, update PR #8.
+- Finalization: review the complete PR diff, verify latest main ancestry and a clean tree, check current-SHA CI on upstream and fork, wait for review apps and address findings, then mark ready. Final evidence is recorded in PR #8.
 
 CalculatedString expressions in the example schema describe palette calculations; this change resolves defaults. Persisted calculated values remain available as before. No formula evaluation requirement was added by issue #7.
 
@@ -22,3 +22,11 @@ DOTNET_GCHeapHardLimit=0xA000000 DOTNET_ROLL_FORWARD=Major dotnet test tests/Anc
 ```
 
 The heap limit and single MSBuild worker keep this check small. Native .NET 8, .NET Framework 4.8, the complete suite and builds for all four AutoCAD API generations are verified by the existing CI workflow. AutoCAD command interaction requires an installed AutoCAD; the included LISP scenario documents the manual check.
+
+## CI investigation
+
+The first upstream run for `bb4eebf` ([50252055816](https://github.com/veb86/ANCAD_XLSX/actions/runs/50252055816), 2026-12-18 07:54 UTC) passed all 67 tests on Linux and Windows .NET 8. On .NET Framework, the existing `WorkbookSettingsTests.KeepsOneSheetVisibleAndActive` failed when opening a generated ZIP: `OpenXmlPackageException` wrapping `ArgumentException: An item with the same key has already been added`, from `System.IO.Packaging.ZipPackage.ContentTypeHelper.ProcessDefaultTagAttributes`. The saved log is `ci-logs/CI-50252055816.log`, lines 452–476. The fork passed all 67 tests on the same commit, including .NET Framework, confirming the failure is intermittent.
+
+[ClosedXML documents that concurrent operations are unsupported](https://github.com/ClosedXML/ClosedXML#frequent-answers); the maintainers also identify the underlying OpenXML library in [issue 1662](https://github.com/ClosedXML/ClosedXML/issues/1662) and [issue 1602](https://github.com/ClosedXML/ClosedXML/issues/1602). The failing stack is consistent with that limitation. Framework tests now run serially rather than concurrently exercising workbook packaging. No retries, test exclusions or longer timeouts were added. The upstream API rejected rerunning failed jobs because the current account has no repository admin rights; the next branch commit starts fresh checks on both repositories.
+
+Self-review also confirmed that schema IDs may start with underscores. Only actual service fields are reserved; `_Name` now has default-resolution coverage.
